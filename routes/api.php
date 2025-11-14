@@ -1,26 +1,39 @@
 <?php
 
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\PPID\CreateController;
+use Illuminate\Http\Request;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\PPID\PPIDController;  // ← TAMBAHKAN SUBFOLDER PPID
 
-/*
-|--------------------------------------------------------------------------
-| API Routes
-|--------------------------------------------------------------------------
-|
-| Here is where you can register API routes for your application. These
-| routes are loaded by the RouteServiceProvider and all of them will
-| be assigned to the "api" middleware group. Make something great!
-|
-*/
 
-Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
-    return $request->user();
+// ========================================
+// PUBLIC ROUTES
+// ========================================
+Route::post('/register', [AuthController::class, 'register']);
+Route::post('/login', [AuthController::class, 'login']);
+
+// ========================================
+// PROTECTED ROUTES (Perlu Authentication)
+// ========================================
+// Public routes
+Route::post('/register', [AuthController::class, 'register']);
+Route::post('/verify-email', [AuthController::class, 'verifyEmail']);
+Route::post('/resend-verification', [AuthController::class, 'resendVerificationCode']);
+Route::post('/login', [AuthController::class, 'login']);
+
+// Protected routes
+Route::middleware('auth:sanctum')->group(function () {
+    Route::post('/logout', [AuthController::class, 'logout']);
+    
+    // PPID routes
+    Route::get('/ppid', [PPIDController::class, 'index']);
+    Route::post('/ppid', [PPIDController::class, 'store']);
+    
+    // PPID routes - dengan namespace lengkap termasuk subfolder
+    Route::get('/ppid', [PPIDController::class, 'index']);
+    Route::get('/ppid/{id}', [PPIDController::class, 'show']);
+    Route::post('/ppid', [PPIDController::class, 'store']);
+    Route::put('/ppid/{id}', [PPIDController::class, 'update']);
+    Route::patch('/ppid/{id}', [PPIDController::class, 'update']);
+    Route::delete('/ppid/{id}', [PPIDController::class, 'destroy']);
 });
-
-// PPID Routes
-Route::post('/ppid', [CreateController::class, 'store']); // Create new PPID data
-Route::get('/ppid', [CreateController::class, 'index']); // Get all PPID data
-Route::get('/ppid/{id}', [CreateController::class, 'show']); // Get single PPID data by ID
-Route::put('/ppid/{id}', [CreateController::class, 'update']); // Update existing PPID data     
